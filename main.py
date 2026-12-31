@@ -1,10 +1,16 @@
+from math import exp
+
 AND_input_data = [(0, 0, 0), (1, 0, 0), (1, 1, 1), (0, 1, 0)]
 OR_input_data = [(0, 0, 0), (1, 0, 1), (1, 1, 1), (0, 1, 1)]
 FINAL_input_data = [(0, 0, 0), (0, 1, 1), (1, 1, 0), (0, 1, 1)]
 
 
+def sigmoid(z):
+    return 1.0 / (1.0 + exp(-z))
+
+
 def predict(x1, x2, w1, w2, b):
-    return 1 if (w1 * x1 + w2 * x2 + b) >= 0 else 0
+    return sigmoid(w1 * x1 + w2 * x2 + b)
 
 
 def train(data):
@@ -13,18 +19,23 @@ def train(data):
     b = 0
     lr = 1
     epoch = 0
-    while epoch < 20:
-        error_count = 0
+    while epoch < 2000:
+        total_loss = 0
         for x1, x2, answer in data:
             pred = predict(x1, x2, w1, w2, b)
             error = answer - pred
-            if error != 0:
-                error_count += 1
-            w1 += lr * error * x1
-            w2 += lr * error * x2
-            b += lr * error
+            # Adding up loss
+            total_loss += error**2
+
+            delta = 2 * (pred - answer) * pred * (1 - pred)
+            slope_w1 = delta * x1
+            w1 -= lr * slope_w1
+            slope_w2 = delta * x2
+            w2 -= lr * slope_w2
+            slope_b = delta
+            b -= lr * slope_b
         epoch += 1
-    print(f"w1 {w1} w2 {w2} b {b} - nb Errors {error_count}")
+    print(f"w1 {w1} w2 {w2} b {b} - Total loss {total_loss}")
     return w1, w2, b
 
 
